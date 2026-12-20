@@ -1,19 +1,37 @@
 name: APK derle
+
 on:
   push:
     branches: [ main ]
   workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
-        with: { node-version: 20 }
+        with:
+          node-version: 20
+
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 17 }
-      - run: npm install
-      - name: Kütüphaneleri uygulamanın içine koy
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Paketleri kur
+        run: npm install
+
+      - name: Web dosyalarını www klasörüne topla
+        run: |
+          mkdir -p www
+          for f in index.html manifest.webmanifest sw.js icon-192.png icon-512.png icon-maskable-512.png; do
+            if [ -f "$f" ]; then cp "$f" www/; fi
+          done
+          ls -la www
+
+      - name: Kütüphaneleri uygulamanın içine koy (internetsiz de açılsın)
         run: |
           npm install --no-save babylonjs@8.4.2 babylonjs-loaders@8.4.2 firebase@10.12.2
           mkdir -p www/lib/firebase
@@ -21,10 +39,14 @@ jobs:
           cp node_modules/babylonjs-loaders/babylonjs.loaders.min.js www/lib/babylonjs.loaders.min.js
           for f in app auth database; do cp node_modules/firebase/firebase-$f-compat.js www/lib/firebase/; done
           sed -i 's#https://cdn.jsdelivr.net/npm/babylonjs@8.4.2/babylon.js#lib/babylon.js#; s#https://cdn.jsdelivr.net/npm/babylonjs-loaders@8.4.2/babylonjs.loaders.min.js#lib/babylonjs.loaders.min.js#; s#https://www.gstatic.com/firebasejs/10.12.2/#lib/firebase/#' www/index.html
-      - run: |
+          grep -c "lib/babylon.js" www/index.html
+
+      - name: Android projesini oluştur
+        run: |
           npx cap add android
           npx cap sync android
-      - name: Android ayarları
+
+      - name: Android ayarları (yatay, tam ekran, simge)
         run: |
           sudo apt-get update && sudo apt-get install -y imagemagick
           M=android/app/src/main/AndroidManifest.xml
@@ -38,11 +60,13 @@ jobs:
               convert www/icon-512.png -resize ${2}x${2} android/app/src/main/res/mipmap-$1/$n.png
             done
           done
+
       - name: APK derle
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
+
       - uses: actions/upload-artifact@v4
         with:
           name: GummyParkour-APK
