@@ -1,0 +1,6 @@
+{
+  "appId": "com.parkourbear.gummy",
+  "appName": "Gummy Parkour",
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
+}
