@@ -283,10 +283,10 @@ function applyCos(){if(!mdl)return;const sk=SKINS.find(s=>s[0]==SV.skin)||SKINS[
 const ov=$('ov');let tab=0;const own=c=>SV.coins>=c;
 function ovMenu(soft){mode='menu';if(!soft){custom=null;loadLevel(cur)}killGP();save();ov.style.display='flex';
  const b=SV.best[cur],bt=!endless&&b?' • En iyi '+b.t.toFixed(1)+' sn '+'⭐'.repeat(b.s):'';
- let h=`<h1>🧸 Gummy Parkour</h1><p>${msgTxt}</p><div class="row"><button class="ch ${tab==0?'on':''}" data-tab="0">Oyna</button><button class="ch ${tab==1?'on':''}" data-tab="1">Kostüm 🪙${SV.coins}</button><button class="ch ${tab==2?'on':''}" data-tab="2">🌐 Çevrimiçi</button><button class="ch ${tab==3?'on':''}" data-tab="3">🏆</button><button class="ch ${tab==4?'on':''}" data-tab="4">⚙️</button><button class="ch ${tab==5?'on':''}" data-tab="5">🎯</button><button class="ch ${tab==6?'on':''}" data-tab="6">🧩</button><button class="ch ${tab==7?'on':''}" data-tab="7">👤</button><button class="ch ${tab==8?'on':''}" data-tab="8">👥</button></div>`;
+ let h=`<h1>🧸 Gummy Parkour</h1><p>${msgTxt}</p><div class="row"><button class="ch ${tab==0?'on':''}" data-tab="0">Oyna</button><button class="ch ${tab==1?'on':''}" data-tab="1">Kostüm 🪙${SV.coins}</button><button class="ch ${tab==2?'on':''}" data-tab="2">🌐 Çevrimiçi</button><button class="ch ${tab==3?'on':''}" data-tab="3">🏆</button><button class="ch ${tab==4?'on':''}" data-tab="4">⚙️</button><button class="ch ${tab==5?'on':''}" data-tab="5">🎯</button><button class="ch ${tab==6?'on':''}" data-tab="6">🧩</button><button class="ch ${tab==7?'on':''}" data-tab="7">👤</button><button class="ch ${tab==8?'on':''}" data-tab="8">👥</button><button class="ch ${tab==9?'on':''}" data-tab="9">📶</button></div>`;
  if(tab==0)h+=`<div class="row">${Object.keys(TD).map(t=>`<button class="ch ${t==th?'on':''}" data-t="${t}">${TD[t].n}</button>`).join('')}</div><div class="row">${LV.map((l,i)=>`<button class="lv ${!endless&&!daily&&i+1==cur?'on':''} ${i+1>unl?'lk':''}" data-l="${i+1}">${i+1>unl?'🔒':i+1}</button>`).join('')}<button class="lv ${endless?'on':''}" data-l="0">∞</button><button class="lv ${daily?'on':''}" data-l="-1">📅</button></div>${modesRow()}<p><b>${daily?'📅 Günlük meydan okuma':endless?'Sonsuz mod':cur+'. '+LV[cur-1].nm}</b>${daily?' • '+(SV.dly&&SV.dly.d==dayNum()?'Bugünkü en iyin '+SV.dly.t.toFixed(1)+' sn':'Bugün herkes aynı parkurda'):endless?' • Rekor '+SV.end+' m':' • '+LV[cur-1].n+' platform'+bt+badgeTxt()}</p><p>${ctrlHint()}</p>`;
  else if(tab==1)h+=`<p>Şapka</p><div class="row">${HATS.map(x=>`<button class="ch ${SV.hat==x[0]?'on':''} ${own(x[2])?'':'lk'}" data-h="${x[0]}">${own(x[2])?x[1]:'🔒 '+x[2]}</button>`).join('')}</div><p>Renk</p><div class="row">${SKINS.map(x=>`<button class="ch ${SV.skin==x[0]?'on':''} ${own(x[2])?'':'lk'}" data-k="${x[0]}">${own(x[2])?x[1]:'🔒 '+x[2]}</button>`).join('')}</div>${capeRows()}<p>Altın topladıkça yeni şapka, renk, pelerin ve iz efektleri açılır</p>`;
- if(tab==2)h+=onlinePanel();else{if(tab==3)h+=rankPanel();if(tab==4)h+=setPanel();if(tab==5)h+=questPanel();if(tab==6)h+=commPanel();if(tab==7)h+=profilePanel();if(tab==8)h+=friendsTab();h+=`<button class="big" id="go" ${ready?'':'disabled'}>Başla</button>`}ov.innerHTML=h}
+ if(tab==2)h+=onlinePanel();else{if(tab==3)h+=rankPanel();if(tab==4)h+=setPanel();if(tab==5)h+=questPanel();if(tab==6)h+=commPanel();if(tab==7)h+=profilePanel();if(tab==8)h+=friendsTab();if(tab==9)h+=btPanel();h+=`<button class="big" id="go" ${ready?'':'disabled'}>Başla</button>`}ov.innerHTML=h}
 function startLevel(){ac();loadLevel(cur);mode='play';ghostStart();tleft=gmo()=='timed'?tlim():0;ov.style.display='none';hud()}
 function win(){if(online){onFinish();return}if(custom){winCustom();return}if(daily){winDaily();return}if(gmo()!='normal'){winMode();return}mode='won';pl.vy=9;pl.sv=7;sfx('win');vib([30,40,30,40,60]);
  for(let i=0;i<6;i++)setTimeout(()=>burst('spark',pl.x+rnd(-2,2),pl.y+2+rnd(0,2),pl.z+rnd(-2,2),40,c4(Math.random(),Math.random(),Math.random()),c4(Math.random(),Math.random(),1)),i*150);
@@ -295,7 +295,7 @@ function win(){if(online){onFinish();return}if(custom){winCustom();return}if(dai
   if(cur>=unl&&!last){unl=cur+1;try{localStorage.setItem('gp_unl',unl)}catch(e){}}
   ov.style.display='flex';ov.innerHTML=`<h1>${'⭐'.repeat(st)}${'☆'.repeat(3-st)}</h1><h1>Seviye ${cur} tamam!</h1><p>⏱ ${t.toFixed(1)} sn ${rec?'• 🏆 Yeni rekor!':''} • 🪙 ${coins}/${totalCoins} • ${falls} düşüş</p>${last?'<p>Tüm seviyeleri bitirdin! 🎉</p>':'<button class="big" id="nx">Sonraki seviye ▶</button>'}<button class="ch" id="mn">Menü</button>`},1400)}
 ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ac();const d=b.dataset;
- if('tab' in d){tab=+d.tab;ovMenu();if(tab==3)loadRank();if(tab==6)loadComm()}
+ if('tab' in d){tab=+d.tab;ovMenu();if(tab==3)loadRank();if(tab==6)loadComm();if(tab==9)btLoad()}
  else if('t' in d){applyTheme(d.t);ovMenu()}
  else if('l' in d){const L=+d.l;if(L==0){endless=true;daily=false;ovMenu()}else if(L<0){daily=true;endless=false;ovMenu()}else if(L<=unl){endless=false;daily=false;custom=null;arenaOn=false;cur=L;ovMenu()}}
  else if('h' in d){const x=HATS.find(y=>y[0]==d.h);if(own(x[2])){SV.hat=x[0];save();applyCos();ovMenu()}}
@@ -468,7 +468,7 @@ const EN0={'Model yükleniyor…':'Loading model…','Hazır! Tema ve seviye se�
 'Çimenli Başlangıç':'Grassy Start','Kayan Köprüler':'Sliding Bridges','Çürük Kayalar':'Rotten Rocks','Büyük Atlayışlar':'Big Leaps','İnce Patikalar':'Narrow Paths','Yükseliş':'Ascent','Fırtınalı Hareket':'Stormy Moves','Usta Parkuru':'Master Course','Gummy Efsanesi':'Gummy Legend','Çöl Işınları':'Desert Rays','Işınlanma':'Teleport','Hız Kuşağı':'Speed Belt','Lazer Labirenti':'Laser Maze','BOSS: Dev Yaratık':'BOSS: Giant Creature','Buz Tüneli':'Ice Tunnel','Fırtına':'Storm','Her Şey Bir Arada':'Everything Together','BOSS: Gummy Kral':'BOSS: Gummy King',
 '🌲 Orman':'🌲 Forest','🍬 Şeker':'🍬 Candy','🌙 Gece':'🌙 Night','🏜️ Çöl':'🏜️ Desert','❄️ Kar':'❄️ Snow','Bağlanılıyor…':'Connecting…','Oda kuruluyor…':'Creating room…','Katılınıyor…':'Joining…','Giriş yapılıyor…':'Logging in…','4 harfli kodu yaz':'Enter the 4-letter code',
 'WASD ile hareket et':'Move with WASD','Joystick ile hareket et':'Move with the joystick','Boşluk ile zıpla, havada tekrar bas: çift zıplama':'Space to jump, press again in the air: double jump','ZIPLA: havada tekrar bas = çift zıplama':'JUMP: press again in the air = double jump','Shift: atılma. Bayraklar kayıt noktasıdır':'Shift: dash. Flags are checkpoints','ATIL düğmesi hızlandırır. Bayraklar kayıt noktasıdır':'DASH speeds you up. Flags are checkpoints','Altınları topla, altın kapıya ulaş! (Havada ZIPLA basılı = süzül)':'Collect coins, reach the golden gate! (Hold JUMP in air = glide)','Gamepad bağlandı':'Gamepad connected','Öğretici 1. seviyede tekrar gösterilecek':'Tutorial will show again on level 1'};
-Object.assign(EN0,{'Şifre (en az 8)':'Password (min 8)','Yeni şifre':'New password','Şifre yenileme':'Password reset','Şifreyi değiştir':'Change password','Profil':'Profile','Unvan seç':'Pick a title','Unvan':'Title','İstatistikler':'Stats','Henüz unvan seçmedin':'No title chosen yet','Henüz arkadaşın yok':'No friends yet','Arkadaş kodun':'Your friend code','Bağlantı geçersiz':'Invalid link'});
+Object.assign(EN0,{'Yakındakiler':'Nearby','Oda kur (bekle)':'Create room (wait)','Bluetooth ayarları':'Bluetooth settings','İzin ver':'Allow','Eşleşmiş cihaz yok':'No paired devices','Bluetooth ile oynama sadece Android uygulamasında (APK) çalışır.':'Bluetooth play only works in the Android app (APK).','Bluetooth bağlantısı koptu':'Bluetooth connection lost','Şifre (en az 8)':'Password (min 8)','Yeni şifre':'New password','Şifre yenileme':'Password reset','Şifreyi değiştir':'Change password','Profil':'Profile','Unvan seç':'Pick a title','Unvan':'Title','İstatistikler':'Stats','Henüz unvan seçmedin':'No title chosen yet','Henüz arkadaşın yok':'No friends yet','Arkadaş kodun':'Your friend code','Bağlantı geçersiz':'Invalid link'});
 const EN=Object.entries(EN0).sort((a,b)=>b[0].length-a[0].length);
 function trs(s){if(SV.lang!='en'||typeof s!='string')return s;for(const [a,b] of EN)if(s.indexOf(a)>=0)s=s.split(a).join(b);return s}
 (function(){const di=Object.getOwnPropertyDescriptor(Element.prototype,'innerHTML'),dt=Object.getOwnPropertyDescriptor(Node.prototype,'textContent');
@@ -608,6 +608,7 @@ async function quick(size,team){await net();const lk=team?'t4':size,v=(await FBd
   try{return await joinRoom(code)}catch(e){FBdb.ref('lobbies/'+lk+'/'+code).remove()}}
  return createRoom(size,true,team)}
 function leaveOnline(msg){if(!online)return;const o=online;online=null;
+ if(o.local){try{o.refMeta.off();o.refPl.off();o.refChat.off()}catch(e){}btEnd();clearGhosts(o);['cd','emo','specb','chatb'].forEach(i=>{$(i).style.display='none'});$('chatf').innerHTML='';endless=false;daily=false;custom=null;arenaOn=false;btMsg=msg||'';tab=9;ovMenu();return}
  try{o.refMeta.off();o.refPl.off();o.refChat.off();if(o.me)o.me.onDisconnect().cancel()}catch(e){}
  if(o.me)(async()=>{try{await o.me.remove();if(Object.keys(o.players).length<=1){await FBdb.ref('rooms/'+o.code).remove();FBdb.ref('lobbies/'+o.lk+'/'+o.code).remove()}}catch(e){}})();
  clearGhosts(o);['cd','emo','specb','chatb'].forEach(i=>{$(i).style.display='none'});$('chatf').innerHTML='';endless=false;daily=false;custom=null;arenaOn=false;if(msg)osMsg=msg;tab=2;ovMenu()}
@@ -635,7 +636,7 @@ function ovLobby(){if(!online)return;const m=online.meta,ps=Object.entries(onlin
  if(m.team){const col=t=>ps.filter(x=>x[1].tm==t).map(nmOf).join(', ')||'—';
   plist=`<div class="row"><span class="p" style="background:rgba(220,60,70,.55)">🔴 ${col('A')}</span></div><div class="row"><span class="p" style="background:rgba(50,110,230,.55)">🔵 ${col('B')}</span></div>`+(online.spec?'':`<button class="ch" data-o="tm">Takım değiştir</button>`)}
  else plist=`<div class="row">${ps.map((x,i)=>`<span class="p">${i==0?'👑 ':''}${nmOf(x)}</span>`).join('')}</div>`;
- ov.innerHTML=`<h1>🌐 Oda ${online.code}</h1><p>${m.team?'2v2 takım yarışı':m.size==2?'1v1':'4 kişilik'} • ${m.pub?'Hızlı eşleşme':'Özel oda (kodu arkadaşına ver)'} • ${ps.length}/${m.size} oyuncu${online.spec?' • 👁 izleyicisin':''}</p>${plist}${online.spec?'':invHtml()}`+
+ ov.innerHTML=`<h1>${online.local?'📶':'🌐'} Oda ${online.code}</h1>${online.local&&ps.length<2?'<p>Diğer cihaz 📶 sekmesinden bu cihaza Bağlan desin…</p>':''}<p>${m.team?'2v2 takım yarışı':m.size==2?'1v1':'4 kişilik'} • ${m.pub?'Hızlı eşleşme':'Özel oda (kodu arkadaşına ver)'} • ${ps.length}/${m.size} oyuncu${online.spec?' • 👁 izleyicisin':''}</p>${plist}${online.spec?'':invHtml()}`+
  (online.host?`${m.team?'':`<div class="row"><button class="ch ${m.mode!='last'?'on':''}" data-om="race">🏁 Yarış</button><button class="ch ${m.mode=='last'?'on':''}" data-om="last">🏟 Son kalan</button></div>`}${m.mode=='last'?'<p>Zemin çöker, son kalan kazanır!</p>':''}<p ${m.mode=='last'?'hidden':''}>Seviye:</p><div class="row" ${m.mode=='last'?'hidden':''}>${LV.map((l,i)=>`<button class="lv ${i+1==online.level?'on':''}" data-ol="${i+1}">${i+1}</button>`).join('')}</div><button class="big" data-o="start" ${ps.length<2||!teamsOk()?'disabled':''}>Başlat</button>`:`<p>${m.mode=='last'?'🏟 Son kalan':'Seviye '+online.level+': '+LV[online.level-1].nm}</p><p>Host başlatmasını bekle…</p>`)+
  `<div id="clog">${chatHtml()}</div><div class="row"><input id="ci2" maxlength="120" placeholder="Mesaj yaz…" style="width:200px"><button class="ch" data-o="send2">Gönder</button></div><button class="ch" data-o="leave">Odadan ayrıl</button>`;
  const c2=$('ci2');if(c2){c2.value=keep;if(foc)c2.focus()}const cl=$('clog');if(cl)cl.scrollTop=cl.scrollHeight}
@@ -751,6 +752,74 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
 async function showReset(){ov.style.display='flex';ov.innerHTML='<h1>🔐 Şifre yenileme</h1><p>Kontrol ediliyor…</p>';
  try{await fbInit();const em=await FBauth.verifyPasswordResetCode(RST);ov.innerHTML=`<h1>🔐 Yeni şifre</h1><p>${esc(em)}</p><div class="row"><input id="np" type="password" placeholder="Yeni şifre (en az 8)" autocomplete="new-password"></div><button class="big" data-o="rstok">Şifreyi değiştir</button><p id="os"></p>`}
  catch(e){RST=null;ov.innerHTML=`<h1>🔐 Bağlantı geçersiz</h1><p>${esc(aerr(e))}</p><button class="ch" data-o="rstx">Menüye dön</button>`}}
+// ===== YAKINDAKİLER: Bluetooth ile 2 kişilik oyun (sadece Android uygulaması) =====
+const LDB={T:{},L:[],on:false,conn:false,role:'',code:'',best:1e9,id:'',hooked:false};
+const lpath=p=>String(p).split('/').filter(Boolean);
+function lget(path){let n=LDB.T;for(const k of lpath(path)){if(n==null||typeof n!='object')return null;n=n[k]}return n===undefined?null:n}
+function lput(path,val){const ks=lpath(path);if(!ks.length)return;let n=LDB.T;for(let i=0;i<ks.length-1;i++){if(n[ks[i]]==null||typeof n[ks[i]]!='object')n[ks[i]]={};n=n[ks[i]]}const k=ks[ks.length-1];if(val===null||val===undefined)delete n[k];else n[k]=val}
+function lsv(v){if(v&&typeof v=='object'){if(v['.sv'])return snow();const o=Array.isArray(v)?[]:{};for(const k in v)o[k]=lsv(v[k]);return o}return v}
+function lsnap(path){const raw=lget(path),v=raw==null?null:JSON.parse(JSON.stringify(raw)),ks=lpath(path);
+ return{key:ks[ks.length-1]||null,val:()=>v,exists:()=>v!=null,numChildren:()=>v&&typeof v=='object'?Object.keys(v).length:0,forEach:f=>{if(v&&typeof v=='object')for(const k of Object.keys(v)){if(f({key:k,val:()=>v[k]})===true)break}}}}
+function lfire(path){const p=lpath(path).join('/');
+ for(const L of LDB.L.slice()){const lp=L.p;if(!(p==lp||p.indexOf(lp+'/')==0||lp.indexOf(p+'/')==0))continue;
+  if(L.t=='value')setTimeout(()=>L.cb(lsnap(L.p)),0);
+  else{const v=lget(lp);if(v&&typeof v=='object')for(const k of Object.keys(v))if(!L.seen[k]){L.seen[k]=1;const s=lsnap(lp+'/'+k);setTimeout(()=>L.cb(s),0)}}}}
+function lop(path,k,v,remote){path=lpath(path).join('/');if(path.indexOf('rooms/')!=0)return;v=lsv(v);
+ if(k=='set')lput(path,v);else if(k=='upd'){for(const key in v)lput(path+'/'+key,v[key])}else if(k=='rm')lput(path,null);
+ if(!remote)LDB.send({t:'w',p:path,k,v});lfire(path)}
+LDB.send=m=>{const P=btPlugin();if(P&&LDB.on&&LDB.conn)P.send({data:JSON.stringify(m)}).catch(()=>{})};
+function mkref(path){const r={_ls:[],path,
+ child:k=>mkref(path+'/'+k),limitToLast:()=>r,orderByChild:()=>r,
+ once:()=>Promise.resolve(lsnap(path)),
+ on:(t,cb)=>{const L={p:lpath(path).join('/'),t,cb,seen:{}};LDB.L.push(L);r._ls.push(L);
+  if(t=='value')setTimeout(()=>cb(lsnap(L.p)),0);else{const v=lget(L.p);if(v&&typeof v=='object')for(const k of Object.keys(v)){L.seen[k]=1;const s=lsnap(L.p+'/'+k);setTimeout(()=>cb(s),0)}}return cb},
+ off:()=>{LDB.L=LDB.L.filter(x=>r._ls.indexOf(x)<0);r._ls=[]},
+ set:v=>{lop(path,'set',v);return Promise.resolve()},update:v=>{lop(path,'upd',v);return Promise.resolve()},remove:()=>{lop(path,'rm',null);return Promise.resolve()},
+ push:v=>{const k=Date.now().toString(36)+Math.random().toString(36).slice(2,5);if(v!==undefined)lop(path+'/'+k,'set',v);return mkref(path+'/'+k)},
+ transaction:()=>Promise.resolve(),onDisconnect:()=>({remove:()=>Promise.resolve(),cancel:()=>Promise.resolve()})};return r}
+const LDBROOT={ref:p=>mkref(p)};
+let LREAL=null,btMsg='',btPaired=[],btSt=null;
+function btPlugin(){try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())return(Capacitor.Plugins&&Capacitor.Plugins.BtLocal)||Capacitor.registerPlugin('BtLocal')}catch(e){}return null}
+function btHook(){if(LDB.hooked)return;const P=btPlugin();if(!P)return;LDB.hooked=true;
+ P.addListener('data',e=>{if(LDB.on)btRecv(e.line)});
+ P.addListener('connected',()=>{if(!LDB.on)return;LDB.conn=true;if(LDB.role=='host')LDB.send({t:'snap',tree:LDB.T,code:LDB.code});else btPing()});
+ P.addListener('closed',()=>{if(!LDB.on||!LDB.conn)return;LDB.conn=false;if(online&&online.local)leaveOnline('Bluetooth bağlantısı koptu');else if(LDB.role=='client'){btEnd();btMsg='Bağlantı koptu';ovMenu(1)}})}
+function btBegin(){if(!LREAL)LREAL={FBdb,uid,srvOff,fake:typeof firebase=='undefined'};LDB.T={};LDB.L=[];LDB.on=true;LDB.conn=false;LDB.best=1e9;LDB.id='L'+Math.random().toString(36).slice(2,8);
+ FBdb=LDBROOT;uid=LDB.id;srvOff=0;if(typeof firebase=='undefined')window.firebase={database:{ServerValue:{TIMESTAMP:{'.sv':'timestamp'}}}};btHook()}
+function btEnd(){try{const P=btPlugin();if(P)P.close().catch(()=>{})}catch(e){}LDB.on=false;LDB.conn=false;LDB.L=[];
+ if(LREAL){FBdb=LREAL.FBdb;uid=LREAL.uid;srvOff=LREAL.srvOff;if(LREAL.fake){try{delete window.firebase}catch(e){}}LREAL=null}}
+function btPing(){for(let i=0;i<4;i++)setTimeout(()=>LDB.send({t:'ping',c:Date.now()}),i*250)}
+function btRecv(line){let m;try{m=JSON.parse(line)}catch(e){return}
+ if(m.t=='w')lop(m.p,m.k,m.v,true);
+ else if(m.t=='snap'){LDB.T=m.tree||{};const meta=lget('rooms/'+m.code+'/meta');if(meta&&!online)joinLocal(m.code,meta,2)}
+ else if(m.t=='ping')LDB.send({t:'pong',c:m.c,h:Date.now()});
+ else if(m.t=='pong'){const rtt=Date.now()-m.c;if(rtt<LDB.best){LDB.best=rtt;srvOff=m.h+rtt/2-Date.now()}}}
+function joinLocal(code,m,n){mkOnline(code,m,false);online.local=true;online.me=FBdb.ref('rooms/'+code+'/players/'+uid);
+ online.me.set({name:myName(),hat:SV.hat||'',skin:SV.skin||'',cape:SV.cape||'',tm:'',joined:n,x:0,y:0,z:0,ry:0,pr:0,fin:0,f:0});
+ online.refMeta.on('value',onMeta);online.refPl.on('value',onPlayers);mode='menu';ovLobby()}
+async function btHost(){const P=btPlugin();if(!P)return;
+ try{btBegin();LDB.role='host';const code='BT'+Math.random().toString(36).slice(2,4).toUpperCase();LDB.code=code;
+  lput('rooms/'+code+'/meta',{size:2,level:1,state:'lobby',pub:false,team:false,local:true,created:Date.now()});
+  await P.listen();joinLocal(code,lget('rooms/'+code+'/meta'),1)}
+ catch(e){btEnd();btMsg='Hata: '+(e&&e.message||e);ovMenu(1)}}
+async function btJoin(addr){const P=btPlugin();if(!P)return;btMsg='Bağlanılıyor…';ovMenu(1);
+ try{btBegin();LDB.role='client';await P.connect({address:addr});btMsg='Bağlandı, oda bekleniyor…';ovMenu(1);
+  setTimeout(()=>{if(LDB.on&&!online){btEnd();btMsg='Oda bulunamadı (diğer cihaz Oda kur dedi mi?)';ovMenu(1)}},9000)}
+ catch(e){btEnd();btMsg='Hata: '+(e&&e.message||e);ovMenu(1)}}
+async function btLoad(){btMsg='';btPaired=[];btSt=null;const P=btPlugin();
+ if(P){try{btSt=await P.getState();if(btSt.granted&&btSt.enabled)btPaired=(await P.paired()).devices||[]}catch(e){btMsg='Hata: '+(e&&e.message||e)}}
+ if(tab==9&&mode=='menu'&&!online)ovMenu(1)}
+function btPanel(){if(!btPlugin())return '<p>Bluetooth ile oynama sadece Android uygulamasında (APK) çalışır.</p>';const s=btSt;
+ let h='<p>İnternetsiz 2 kişilik oyun: önce iki cihazı Android Bluetooth ayarlarından eşleştir.</p><div class="row"><button class="ch" data-bt="settings">⚙️ Bluetooth ayarları</button><button class="ch" data-bt="refresh">↻ Yenile</button></div>';
+ if(!s)h+='<p>Yükleniyor…</p>';else if(!s.supported)h+='<p>Bu cihazda Bluetooth yok</p>';else if(!s.enabled)h+='<p>Bluetooth kapalı, ayarlardan aç ve Yenile\'ye bas</p>';else if(!s.granted)h+='<button class="big" data-bt="perm">İzin ver</button>';
+ else h+='<button class="big" data-bt="host">📡 Oda kur (bekle)</button><p>veya eşleşmiş cihaza bağlan:</p>'+(btPaired.length?`<div class="row" style="flex-direction:column;align-items:center">${btPaired.map(d=>`<button class="ch" data-btc="${esc(d.address)}">🔗 ${esc(d.name||d.address)}</button>`).join('')}</div>`:'<p>Eşleşmiş cihaz yok</p>');
+ return h+`<p>${esc(btMsg)}</p>`}
+ov.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,P=btPlugin();if(!P)return;
+ if(d.bt=='settings'){try{await P.openSettings()}catch(er){}}
+ else if(d.bt=='refresh')btLoad();
+ else if(d.bt=='perm'){try{await P.requestPerm()}catch(er){}btLoad()}
+ else if(d.bt=='host')btHost();
+ else if('btc' in d)btJoin(d.btc)});
 $('mb').onclick=menuKey;
 // input
 const key={};let sid=null,sj=[0,0];
