@@ -65,6 +65,8 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hi
 #etb input{font:600 13px system-ui;padding:5px 10px;border-radius:99px;border:2px solid rgba(255,255,255,.4);background:var(--pill);color:var(--ink);width:130px}
 #ecv{flex:1;overflow:auto;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
 #ec{display:block;margin:0 auto}
+.ovon #hud{visibility:hidden}
+.dev-phone #ov{background:rgba(10,8,30,.86)}
 </style></head><body>
 <canvas id="cv"></canvas>
 <div id="hud"><div class="p" id="hd"></div><div class="p" id="hc">🪙 0</div><div class="p" id="hf">Düşüş 0</div><div class="p" id="hb">⏱ 0.0</div></div><button id="mb">☰</button><button id="sb">🔊</button>
@@ -820,6 +822,7 @@ ov.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)r
  else if(d.bt=='perm'){try{await P.requestPerm()}catch(er){}btLoad()}
  else if(d.bt=='host')btHost();
  else if('btc' in d)btJoin(d.btc)});
+if(typeof MutationObserver!='undefined')new MutationObserver(()=>document.body.classList.toggle('ovon',ov.style.display!='none')).observe(ov,{attributes:true,attributeFilter:['style']});
 $('mb').onclick=menuKey;
 // input
 const key={};let sid=null,sj=[0,0];
