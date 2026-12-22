@@ -208,7 +208,7 @@ jobs:
                           try {
                               BluetoothDevice d = a.getRemoteDevice(addr);
                               BluetoothSocket s = d.createInsecureRfcommSocketToServiceRecord(APP_UUID);
-                              a.cancelDiscovery();
+                              try { a.cancelDiscovery(); } catch (SecurityException ignored) { }
                               s.connect();
                               attach(s);
                               call.resolve();
