@@ -328,6 +328,8 @@ jobs:
           M=android/app/src/main/AndroidManifest.xml
           sed -i '0,/<activity/s//<activity android:screenOrientation="sensorLandscape"/' $M
           sed -i 's#<style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">#&\n        <item name="android:windowFullscreen">true</item>\n        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>#' android/app/src/main/res/values/styles.xml
+          # Açılış videosundan önce Capacitor logosu yerine siyah ekran
+          find android/app/src/main/res -name splash.png -exec convert {} -fill black -colorize 100 {} \;
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
           for d in "mdpi 48" "hdpi 72" "xhdpi 96" "xxhdpi 144" "xxxhdpi 192"; do
             set -- $d
