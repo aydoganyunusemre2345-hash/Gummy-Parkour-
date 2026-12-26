@@ -304,6 +304,31 @@ jobs:
               }
           }
           JAVAEOF
+          cat > $D/GpStorePlugin.java <<'JAVAEOF'
+          package com.parkourbear.gummy;
+
+          import android.content.Context;
+          import android.content.SharedPreferences;
+          import android.webkit.JavascriptInterface;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+
+          @CapacitorPlugin(name = "GpStore")
+          public class GpStorePlugin extends Plugin {
+              @Override
+              public void load() {
+                  final SharedPreferences p = getContext().getSharedPreferences("gummy_kayit", Context.MODE_PRIVATE);
+                  getBridge().getWebView().addJavascriptInterface(new Object() {
+                      @JavascriptInterface
+                      public String getItem(String k) { return p.getString(k, null); }
+                      @JavascriptInterface
+                      public void setItem(String k, String v) { p.edit().putString(k, v).apply(); }
+                      @JavascriptInterface
+                      public void clear() { p.edit().clear().apply(); }
+                  }, "NativeStore");
+              }
+          }
+          JAVAEOF
           cat > $D/MainActivity.java <<'JAVAEOF'
           package com.parkourbear.gummy;
 
@@ -314,6 +339,7 @@ jobs:
               @Override
               public void onCreate(Bundle savedInstanceState) {
                   registerPlugin(BtLocalPlugin.class);
+                  registerPlugin(GpStorePlugin.class);
                   super.onCreate(savedInstanceState);
               }
           }
@@ -339,13 +365,70 @@ jobs:
             done
           done
 
+      - name: Sabit imza (güncellemede kayıtlar silinmesin)
+        run: |
+          base64 -d > android/app/gummy.keystore <<'KEYEOF'
+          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
+          KEYEOF
+          cat >> android/app/build.gradle <<'GRADLEEOF'
+
+          android {
+              signingConfigs {
+                  debug {
+                      storeFile file('gummy.keystore')
+                      storePassword 'android'
+                      keyAlias 'androiddebugkey'
+                      keyPassword 'android'
+                  }
+              }
+          }
+          GRADLEEOF
+
       - name: APK derle
         working-directory: android
-        run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: GummyParkour-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+        run: 
