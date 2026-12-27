@@ -429,6 +429,6 @@ jobs:
           }
           GRADLEEOF
 
-      - name: APK derle
-        working-directory: android
-        run: 
+      - name: Uygulamayı oyun olarak tanıt
+        run: |
+          M=an
