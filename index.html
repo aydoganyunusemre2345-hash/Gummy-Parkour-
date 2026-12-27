@@ -335,7 +335,7 @@ function ovMenu(soft){mode='menu';if(!soft){custom=null;loadLevel(cur)}killGP();
  const b=SV.best[cur],bt=!endless&&b?' • En iyi '+b.t.toFixed(1)+' sn '+'⭐'.repeat(b.s):'';
  let h=`<h1>🧸 Gummy Parkour</h1><p>${msgTxt}</p><div class="row"><button class="ch ${tab==0?'on':''}" data-tab="0">Oyna</button><button class="ch ${tab==1?'on':''}" data-tab="1">Kostüm 🪙${SV.coins}</button><button class="ch ${tab==2?'on':''}" data-tab="2">🌐 Çevrimiçi</button><button class="ch ${tab==3?'on':''}" data-tab="3">🏆</button><button class="ch ${tab==4?'on':''}" data-tab="4">⚙️</button><button class="ch ${tab==5?'on':''}" data-tab="5">🎯</button><button class="ch ${tab==6?'on':''}" data-tab="6">🧩</button><button class="ch ${tab==7?'on':''}" data-tab="7">👤</button><button class="ch ${tab==8?'on':''}" data-tab="8">👥</button><button class="ch ${tab==9?'on':''}" data-tab="9">📶</button></div>`;
  if(tab==0)h+=`<div class="row">${Object.keys(TD).map(t=>`<button class="ch ${t==th?'on':''}" data-t="${t}">${TD[t].n}</button>`).join('')}</div><div class="row">${LV.map((l,i)=>`<button class="lv ${!endless&&!daily&&i+1==cur?'on':''} ${i+1>unl?'lk':''}" data-l="${i+1}">${i+1>unl?'🔒':i+1}</button>`).join('')}<button class="lv ${endless?'on':''}" data-l="0">∞</button><button class="lv ${daily?'on':''}" data-l="-1">📅</button></div>${modesRow()}<p><b>${daily?'📅 Günlük meydan okuma':endless?'Sonsuz mod':cur+'. '+LV[cur-1].nm}</b>${daily?' • '+(SV.dly&&SV.dly.d==dayNum()?'Bugünkü en iyin '+SV.dly.t.toFixed(1)+' sn':'Bugün herkes aynı parkurda'):endless?' • Rekor '+SV.end+' m':' • '+LV[cur-1].n+' platform'+bt+badgeTxt()}</p><p>${ctrlHint()}</p>`;
- else if(tab==1)h+=`<p>Şapka</p><div class="row">${HATS.map(x=>`<button class="ch ${SV.hat==x[0]?'on':''} ${own(x[2])?'':'lk'}" data-h="${x[0]}">${own(x[2])?x[1]:'🔒 '+x[2]}</button>`).join('')}</div><p>Renk</p><div class="row">${SKINS.map(x=>`<button class="ch ${SV.skin==x[0]?'on':''} ${own(x[2])?'':'lk'}" data-k="${x[0]}">${own(x[2])?x[1]:'🔒 '+x[2]}</button>`).join('')}</div>${capeRows()}<p>Altın topladıkça yeni şapka, renk, pelerin ve iz efektleri açılır</p>`;
+ else if(tab==1){eskiKayit();h+=`<div class="row"><button class="big" data-kutu="1">${onay=='kutu'?'Onayla: 🪙'+KUTU:'🎁 Sandık al 🪙'+KUTU}</button></div><p>İçinden: %60 jeton (20–60), %32 eşya, %8 nadir pelerin. Sende varsa yerine jeton çıkar.</p><p>Şapka</p><div class="row">${HATS.map(x=>dugme('h',x)).join('')}</div><p>Renk</p><div class="row">${SKINS.map(x=>dugme('k',x)).join('')}</div>${capeRows()}<p>Jeton biriktirip istediğini satın al</p>`}
  if(tab==2)h+=onlinePanel();else{if(tab==3)h+=rankPanel();if(tab==4)h+=setPanel();if(tab==5)h+=questPanel();if(tab==6)h+=commPanel();if(tab==7)h+=profilePanel();if(tab==8)h+=friendsTab();if(tab==9)h+=btPanel();h+=`<button class="big" id="go" ${ready?'':'disabled'}>Başla</button>`}ov.innerHTML=h}
 function startLevel(){ac();loadLevel(cur);mode='play';ghostStart();tleft=gmo()=='timed'?tlim():0;ov.style.display='none';hud()}
 function win(){if(online){onFinish();return}if(custom){winCustom();return}if(daily){winDaily();return}if(gmo()!='normal'){winMode();return}mode='won';pl.vy=9;pl.sv=7;sfx('win');vib([30,40,30,40,60]);
@@ -348,8 +348,8 @@ ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if('tab' in d){tab=+d.tab;ovMenu();if(tab==3)loadRank();if(tab==6)loadComm();if(tab==9)btLoad()}
  else if('t' in d){applyTheme(d.t);ovMenu()}
  else if('l' in d){const L=+d.l;if(L==0){endless=true;daily=false;ovMenu()}else if(L<0){daily=true;endless=false;ovMenu()}else if(L<=unl){endless=false;daily=false;custom=null;arenaOn=false;cur=L;ovMenu()}}
- else if('h' in d){const x=HATS.find(y=>y[0]==d.h);if(own(x[2])){SV.hat=x[0];save();applyCos();ovMenu()}}
- else if('k' in d){const x=SKINS.find(y=>y[0]==d.k);if(own(x[2])){SV.skin=x[0];save();applyCos();ovMenu()}}
+ else if('h' in d)magazaTik('h',d.h);
+ else if('k' in d)magazaTik('k',d.k);
  else if(b.id=='go'||b.id=='dl')startLevel();else if(b.id=='nx'){cur++;startLevel()}else if(b.id=='mn')ovMenu()});
 // ===== CİHAZ MODU =====
 let devName='tablet',camDist=7,camH=3.7,devFov=60;
@@ -453,7 +453,7 @@ function todayQ(){const r=mul(dayNum()*977+5),pool=QP.map((_,i)=>i),o=[];for(let
 function qinc(k,n){n=n||1;const s=qstate();s.c[k]=(s.c[k]||0)+n;for(const q of todayQ())if(q[0]==k&&!s.dn[k]&&s.c[k]>=q[2]){s.dn[k]=1;SV.coins+=q[3];note('🎯 Görev tamam: '+q[1]+' (+'+q[3]+' 🪙)');sfx('flag');save()}}
 const ACH=[['first','🏁 İlk bitiriş'],['l10','🔟 10 seviye aç'],['gold100','🪙 100 altın'],['gold500','💰 500 altın'],['boss','👾 Boss avcısı'],['onelife','❤️ Tek can ustası'],['timed','⏱ Zaman ustası'],['team','🤝 Takım galibi'],['win','🏆 Çevrimiçi galip'],['last','🏟 Son kalan'],['builder','🛠 Mimar'],['daily','📅 Günlük şampiyon'],['coll','🎩 Koleksiyoncu']];
 function ach(id){SV.ac=SV.ac||{};if(SV.ac[id])return;SV.ac[id]=1;const a=ACH.find(x=>x[0]==id);if(a){note('🏅 Başarım: '+a[1]);sfx('win')}save()}
-function checkAch(){if(unl>=10)ach('l10');if(SV.coins>=100)ach('gold100');if(SV.coins>=500)ach('gold500');if(HATS.every(h=>SV.coins>=h[2])&&SKINS.every(s=>SV.coins>=s[2])&&CAPES.every(c=>c[2]>=1e8||SV.coins>=c[2]))ach('coll')}
+function checkAch(){if(unl>=10)ach('l10');if(SV.coins>=100)ach('gold100');if(SV.coins>=500)ach('gold500');if(Object.keys(KAT).every(t=>KAT[t][1]().every(x=>x[2]>=1e8||sahip(t,x))))ach('coll')}
 function loginReward(){const d=dayNum(),lg=SV.lg||{d:0,s:0};if(lg.d==d)return null;const st=lg.d==d-1?lg.s+1:1;return{d,st,amt:10+5*Math.min(st-1,6)}}
 function questPanel(){const s=qstate(),lr=loginReward();
  const rows=todayQ().map(q=>`<span class="p">${s.dn[q[0]]?'✅':'⬜'} ${q[1]} ${Math.min(s.c[q[0]]||0,q[2])}/${q[2]} • +${q[3]}🪙</span>`).join('');
@@ -476,15 +476,15 @@ function mkCape(id,par){const c=CAPES.find(x=>x[0]==id);if(!c||!id)return null;c
  n.parent=par;n.position.set(0,1.45,-.3);n.rotation.x=.45;return n}
 // ===== sandık, evcil arkadaş, ortam canlılığı, lav =====
 CAPES.push(['nad','✨ Nadir',1e9,[.55,.1,.9]]);
-function sandik(){if(online||document.getElementById('sdk'))return;const d=document.createElement('div');d.id='sdk';
+function sandik(satin){if((online&&!satin)||document.getElementById('sdk'))return;const hazir=satin?kutuOdul():'';if(satin)save();const d=document.createElement('div');d.id='sdk';
  const govde='<path d="M22 70h116v52a10 10 0 0 1-10 10H32a10 10 0 0 1-10-10z" fill="url(#ah)" stroke="#4a2408" stroke-width="3"/><path d="M42 70v62M118 70v62" stroke="url(#al)" stroke-width="11"/><path d="M22 74h116" stroke="url(#al)" stroke-width="9"/>';
  d.innerHTML=`<div class="isik"></div><svg viewBox="0 0 160 145"><defs><linearGradient id="ah" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#c9762f"/><stop offset="1" stop-color="#7a3d12"/></linearGradient><linearGradient id="al" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff0a0"/><stop offset="1" stop-color="#d89410"/></linearGradient></defs><ellipse cx="80" cy="137" rx="64" ry="6" fill="#0006"/><ellipse class="ic" cx="80" cy="70" rx="54" ry="13" fill="#fff6a8"/>${govde}<g class="kapak"><path d="M22 70V52c0-22 18-32 38-32h40c20 0 38 10 38 32v18z" fill="url(#ah)" stroke="#4a2408" stroke-width="3"/><path d="M42 69V25M118 69V25" stroke="url(#al)" stroke-width="11"/><path d="M22 66h116" stroke="url(#al)" stroke-width="9"/></g><g class="kilit"><rect x="68" y="60" width="24" height="28" rx="6" fill="url(#al)" stroke="#7a4a00" stroke-width="2"/><circle cx="80" cy="71" r="4" fill="#4a2408"/><path d="M80 72v9" stroke="#4a2408" stroke-width="3"/></g></svg><b>Sandığa dokun!</b>`;
- document.body.appendChild(d);let acildi=0;const kapat=()=>d.remove();
- d.onclick=()=>{if(acildi)return;acildi=1;clearTimeout(z);const nadir=!SV.nad&&Math.random()<.05,a=3+Math.random()*13|0;if(nadir)SV.nad=1;else SV.coins+=a;save();d.classList.add('salla');sfx('crumble');
-  setTimeout(()=>{d.classList.add('acik');sfx('win');vib([30,40,60]);d.querySelector('b').textContent=nadir?'✨ Nadir pelerin!':'+'+a+' 🪙';
+ document.body.appendChild(d);let acildi=0;const kapat=()=>{d.remove();if(satin)ovMenu(1)};
+ d.onclick=()=>{if(acildi)return;acildi=1;clearTimeout(z);const nadir=!satin&&!SV.nad&&Math.random()<.05,a=3+Math.random()*13|0;if(!satin){if(nadir)SV.nad=1;else SV.coins+=a;save()}d.classList.add('salla');sfx('crumble');
+  setTimeout(()=>{d.classList.add('acik');sfx('win');vib([30,40,60]);d.querySelector('b').textContent=satin?hazir:nadir?'✨ Nadir pelerin!':'+'+a+' 🪙';
    for(let i=0;i<36;i++){const p=document.createElement('i'),g=Math.random()*6.28,r=70+Math.random()*190;p.style.cssText=`--x:${Math.cos(g)*r}px;--y:${Math.sin(g)*r*.7-70}px;animation-delay:${Math.random()*.25}s;background:${['#ffd83a','#ffd83a','#ff6fa5','#6ec6ff','#7be0a4'][i%5]}`;d.appendChild(p)}
    setTimeout(kapat,2600)},800)};
- const z=setTimeout(kapat,12000)}
+ const z=satin?0:setTimeout(kapat,12000)}
 const PETS=[['','Yok',0],['kus','🐤 Kuş',150],['ayi','🧸 Mini Ayı',300]];
 let pet=null,petId='';
 function mkPet(id){const n=new B.TransformNode('pet',S),mt=pbr(id=='kus'?'#ffd21f':'#ff7ab5',.25,1),koyu=pbr('#1b1030',.4),tur=pbr('#ff8a00',.4);
@@ -552,11 +552,33 @@ S.onBeforeRenderObservable.add(()=>{if(!mdl)return;const t=performance.now()/100
   duyur('Gizli oda bulundu! +25 jeton '+(n<3?'('+n+'/3 Gizemli pelerin)':n==3?'Gizemli pelerin açıldı!':''))}});
 function trailTick(spd){if(!SV.trail||mode=='menu'||mode=='spec'||spd<2.5||(T0-trT)<.03)return;trT=T0;const k=SV.trail,x=pl.x,y=pl.y+.25,z=pl.z;
  if(k=='sp')burst('spark',x,y,z,1,c4(1,.85,.3),c4(1,.6,.2));else if(k=='gk')burst('spark',x,y,z,1,c4(Math.random(),Math.random(),Math.random()),c4(Math.random(),Math.random(),Math.random()));else burst('spark',x,y,z,1,c4(1,.35,.6),c4(1,.6,.8))}
-function capeRows(){const own=c=>SV.coins>=c||(c==1e9&&SV.nad)||(c==1e8&&Object.keys(SV.sr||{}).length>=3);return `<p>Evcil arkadaş</p><div class="row">${PETS.map(x=>`<button class="ch ${(SV.pet||'')==x[0]?'on':''} ${own(x[2])?'':'lk'}" data-pt="${x[0]}">${own(x[2])?x[1]:'🔒 '+x[2]}</button>`).join('')}</div><p>Pelerin</p><div class="row">${CAPES.map(x=>`<button class="ch ${(SV.cape||'')==x[0]?'on':''} ${own(x[2])?'':'lk'}" data-cp="${x[0]}">${own(x[2])?x[1]:(x[0]=='giz'?'🔒 3 gizli oda':x[0]=='nad'?'🎁 Sandıktan':'🔒 '+x[2])}</button>`).join('')}</div><p>İz efekti</p><div class="row">${TRAILS.map(x=>`<button class="ch ${(SV.trail||'')==x[0]?'on':''} ${own(x[2])?'':'lk'}" data-tr="${x[0]}">${own(x[2])?x[1]:'🔒 '+x[2]}</button>`).join('')}</div>`}
+// ===== mağaza: jetonla satın alma =====
+const KAT={h:['hat',()=>HATS],k:['skin',()=>SKINS],pt:['pet',()=>PETS],cp:['cape',()=>CAPES],tr:['trail',()=>TRAILS]};
+let onay='';
+function sahip(t,x){return !x[0]||!!(SV.own||{})[t+':'+x[0]]||(x[0]=='nad'&&!!SV.nad)||(x[0]=='giz'&&Object.keys(SV.sr||{}).length>=3)}
+function dugme(t,x){const s=sahip(t,x),sec=(SV[KAT[t][0]]||'')==x[0],ozel=x[2]>=1e8;
+ return `<button class="ch ${sec?'on':''} ${s?'':'lk'}" data-${t}="${x[0]}">${s?x[1]:onay==t+':'+x[0]?'Satın al? 🪙'+x[2]:ozel?x[1]+(x[0]=='nad'?' 🎁 Sandıktan':' 🔒 3 gizli oda'):x[1]+' 🪙'+x[2]}</button>`}
+const harca=n=>{SV.coins-=n;SV.harc=(SV.harc||0)+n};
+function magazaTik(t,id){const x=KAT[t][1]().find(y=>y[0]==id);if(!x)return;const key=t+':'+id;
+ if(!sahip(t,x)){if(x[2]>=1e8)return;if(SV.coins<x[2]){onay='';note((x[2]-SV.coins)+' 🪙 daha lazım');return}
+  if(onay!=key){onay=key;ovMenu(1);return}harca(x[2]);SV.own=SV.own||{};SV.own[key]=1;sfx('win')}
+ onay='';SV[KAT[t][0]]=id;save();applyCos();ovMenu(1)}
+const KUTU=50;
+function kutuAl(){if(document.getElementById('sdk'))return;if(SV.coins<KUTU){note((KUTU-SV.coins)+' 🪙 daha lazım');return}
+ if(onay!='kutu'){onay='kutu';ovMenu(1);return}onay='';harca(KUTU);sandik(true)}
+// satın alınan kutunun ödülü: %8 nadir pelerin, %32 eşya (150 jetona kadar), kalanı 20-60 jeton
+function kutuOdul(){const r=Math.random();if(r<.08&&!SV.nad){SV.nad=1;return '✨ Nadir pelerin!'}
+ if(r<.4){const l=[];for(const t in KAT)for(const x of KAT[t][1]())if(x[2]<=150&&!sahip(t,x))l.push([t,x]);
+  if(l.length){const[t,x]=l[Math.random()*l.length|0];SV.own=SV.own||{};SV.own[t+':'+x[0]]=1;return x[1]+' kazandın!'}}
+ const a=20+Math.random()*41|0;SV.coins+=a;return '+'+a+' 🪙'}
+// eski kayıt: takılı olan eşyalar senin kalır
+function eskiKayit(){if(SV.own)return;SV.own={};for(const t in KAT){const v=SV[KAT[t][0]];if(v)SV.own[t+':'+v]=1}save()}
+function capeRows(){return [['Evcil arkadaş','pt'],['Pelerin','cp'],['İz efekti','tr']].map(([ad,t])=>`<p>${ad}</p><div class="row">${KAT[t][1]().map(x=>dugme(t,x)).join('')}</div>`).join('')}
 ov.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if('pt' in d){const x=PETS.find(y=>y[0]==d.pt);if(x&&SV.coins>=x[2]){SV.pet=x[0];save();ovMenu(1)}}
- if('cp' in d){const x=CAPES.find(y=>y[0]==d.cp);if(x&&(SV.coins>=x[2]||(x[0]=='nad'&&SV.nad)||(x[0]=='giz'&&Object.keys(SV.sr||{}).length>=3))){SV.cape=x[0];save();applyCos();ovMenu(1)}}
- else if('tr' in d){const x=TRAILS.find(y=>y[0]==d.tr);if(x&&SV.coins>=x[2]){SV.trail=x[0];save();ovMenu(1)}}
+ if('kutu' in d)kutuAl();
+ if('pt' in d)magazaTik('pt',d.pt);
+ if('cp' in d)magazaTik('cp',d.cp);
+ else if('tr' in d)magazaTik('tr',d.tr);
  else if('qc' in d){const lr=loginReward();if(lr){SV.lg={d:lr.d,s:lr.st};SV.coins+=lr.amt;note('🎁 +'+lr.amt+' 🪙');sfx('flag');save();checkAch();ovMenu(1)}}});
 // ===== KONTROLLER: gamepad, süzülme, düğme düzeni, öğretici =====
 let gpx=0,gpz=0,gpD=false,jumpHeld=false,jumpPad=false,uiEdit=false,gpPrev=[],tutS=0;
@@ -711,12 +733,12 @@ async function emailAuth(sign){await fbInit();const em=($('em').value||'').trim(
 function logout(){const go=()=>FBauth&&FBauth.signOut();if(online){leaveOnline();setTimeout(go,300)}else go()}
 // bulut profili
 async function cloudLoad(){try{const d=(await FBdb.ref('users/'+uid).once('value')).val();if(!d)return;
- SV.coins=Math.max(SV.coins,d.coins||0);SV.end=Math.max(SV.end,d.end||0);if(d.hat&&!SV.hat)SV.hat=d.hat;if(d.skin&&!SV.skin)SV.skin=d.skin;if(d.name&&!SV.name)SV.name=d.name;if(d.cape&&!SV.cape)SV.cape=d.cape;if(d.trail&&!SV.trail)SV.trail=d.trail;if(d.ttl&&!SV.ttl)SV.ttl=d.ttl;SV.ac=Object.assign({},d.ac||{},SV.ac||{});SV.bd=Object.assign({},d.bd||{},SV.bd||{});SV.tb=Object.assign({},d.tb||{},SV.tb||{});if(d.lg&&(!SV.lg||d.lg.d>SV.lg.d))SV.lg=d.lg;
+ {const sh=d.shop||{},kazanc=Math.max(SV.coins+(SV.harc||0),(d.coins||0)+(sh.harc||0));SV.harc=Math.max(SV.harc||0,sh.harc||0);SV.coins=Math.max(0,kazanc-SV.harc);if(sh.own)SV.own=Object.assign({},SV.own,sh.own);if(sh.nad)SV.nad=1}SV.end=Math.max(SV.end,d.end||0);if(d.hat&&!SV.hat)SV.hat=d.hat;if(d.skin&&!SV.skin)SV.skin=d.skin;if(d.name&&!SV.name)SV.name=d.name;if(d.cape&&!SV.cape)SV.cape=d.cape;if(d.trail&&!SV.trail)SV.trail=d.trail;if(d.ttl&&!SV.ttl)SV.ttl=d.ttl;SV.ac=Object.assign({},d.ac||{},SV.ac||{});SV.bd=Object.assign({},d.bd||{},SV.bd||{});SV.tb=Object.assign({},d.tb||{},SV.tb||{});if(d.lg&&(!SV.lg||d.lg.d>SV.lg.d))SV.lg=d.lg;
  for(const k in(d.best||{})){const b=d.best[k],kk=k.slice(1),a=SV.best[kk];if(!b)continue;SV.best[kk]=a?{t:Math.min(a.t,b.t),s:Math.max(a.s,b.s)}:b}
  if((d.unl||1)>unl){unl=d.unl;try{KYT.setItem('gp_unl',unl)}catch(e){}}
  applyCos()}catch(e){console.warn(e)}}
 function cloudSaveSoon(){if(!uid||!FBdb)return;clearTimeout(cloudT);cloudT=setTimeout(()=>{try{if(SV.end>0)FBdb.ref('leaderboard/endless/'+uid).set({name:shownName(),d:SV.end});const bs={};for(const k in SV.best)bs['l'+k]=SV.best[k];
- FBdb.ref('users/'+uid).set({name:myName(),coins:SV.coins,end:SV.end,hat:SV.hat||'',skin:SV.skin||'',cape:SV.cape||'',trail:SV.trail||'',ttl:SV.ttl||'',ac:SV.ac||{},bd:SV.bd||{},tb:SV.tb||{},lg:SV.lg||{d:0,s:0},best:bs,unl:unl,ts:firebase.database.ServerValue.TIMESTAMP})}catch(e){}},2500)}
+ FBdb.ref('users/'+uid).set({name:myName(),coins:SV.coins,end:SV.end,hat:SV.hat||'',skin:SV.skin||'',cape:SV.cape||'',trail:SV.trail||'',ttl:SV.ttl||'',ac:SV.ac||{},bd:SV.bd||{},tb:SV.tb||{},lg:SV.lg||{d:0,s:0},best:bs,unl:unl,ts:firebase.database.ServerValue.TIMESTAMP});FBdb.ref('users/'+uid+'/shop').set({harc:SV.harc||0,own:SV.own||{},nad:SV.nad||0}).catch(()=>{})}catch(e){}},2500)}
 // odalar
 const code4=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<4;i++)c+=a[Math.random()*a.length|0];return c};
 const rr=p=>FBdb.ref('rooms/'+online.code+(p?'/'+p:''));
