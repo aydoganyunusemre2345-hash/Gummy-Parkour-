@@ -26,7 +26,7 @@ jobs:
       - name: Web dosyalarını www klasörüne topla
         run: |
           mkdir -p www
-          for f in index.html manifest.webmanifest sw.js icon-192.png icon-512.png icon-maskable-512.png; do
+          for f in index.html surum.json manifest.webmanifest sw.js icon-192.png icon-512.png icon-maskable-512.png; do
             if [ -f "$f" ]; then cp "$f" www/; fi
           done
           ls -la www
@@ -329,6 +329,115 @@ jobs:
               }
           }
           JAVAEOF
+          cat > $D/GpGuncellePlugin.java <<'JAVAEOF'
+          package com.parkourbear.gummy;
+
+          import android.content.Context;
+          import android.content.SharedPreferences;
+          import android.webkit.JavascriptInterface;
+          import com.getcapacitor.Bridge;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+          import java.io.ByteArrayOutputStream;
+          import java.io.File;
+          import java.io.FileOutputStream;
+          import java.io.IOException;
+          import java.io.InputStream;
+          import java.io.OutputStream;
+          import java.net.HttpURLConnection;
+          import java.net.URL;
+          import org.json.JSONObject;
+
+          @CapacitorPlugin(name = "GpGuncelle")
+          public class GpGuncellePlugin extends Plugin {
+              static final String ADRES = "https://parkourbear.netlify.app/";
+
+              static SharedPreferences ayar(Context c) { return c.getSharedPreferences("gummy_guncelle", Context.MODE_PRIVATE); }
+              static File klasor(Context c, int n) { return new File(c.getFilesDir(), "guncel_" + n); }
+
+              static byte[] oku(InputStream in) throws IOException {
+                  try (InputStream i = in) {
+                      ByteArrayOutputStream o = new ByteArrayOutputStream();
+                      byte[] b = new byte[16384];
+                      int n;
+                      while ((n = i.read(b)) > 0) o.write(b, 0, n);
+                      return o.toByteArray();
+                  }
+              }
+
+              static byte[] indirDosya(String ad) throws IOException {
+                  HttpURLConnection c = (HttpURLConnection) new URL(ADRES + ad + "?t=" + System.currentTimeMillis()).openConnection();
+                  c.setConnectTimeout(15000);
+                  c.setReadTimeout(30000);
+                  if (c.getResponseCode() != 200) throw new IOException("HTTP " + c.getResponseCode());
+                  return oku(c.getInputStream());
+              }
+
+              static int apkSurumu(Context c) {
+                  try { return new JSONObject(new String(oku(c.getAssets().open("public/surum.json")), "UTF-8")).getInt("surum"); }
+                  catch (Exception e) { return 1; }
+              }
+
+              // Uygulama açılırken: indirilmiş yeni sürüm varsa onu göster. 3 kez açılamazsa APK içindekine dön.
+              static void baslat(Bridge bridge, Context c) {
+                  SharedPreferences p = ayar(c);
+                  int n = p.getInt("surum", 0);
+                  if (n <= apkSurumu(c) || !new File(klasor(c, n), "index.html").exists()) return;
+                  int deneme = p.getInt("deneme", 0);
+                  if (deneme >= 3) { p.edit().remove("surum").putInt("bozuk", n).apply(); return; }
+                  p.edit().putInt("deneme", deneme + 1).apply();
+                  bridge.setServerBasePath(klasor(c, n).getAbsolutePath());
+              }
+
+              void kopyala(String yol, File hedef) throws IOException {
+                  String[] alt = getContext().getAssets().list(yol);
+                  if (alt != null && alt.length > 0) {
+                      hedef.mkdirs();
+                      for (String a : alt) kopyala(yol + "/" + a, new File(hedef, a));
+                      return;
+                  }
+                  try (OutputStream o = new FileOutputStream(hedef)) { o.write(oku(getContext().getAssets().open(yol))); }
+              }
+
+              void js(final String kod) {
+                  getBridge().getWebView().post(() -> getBridge().getWebView().evaluateJavascript(kod, null));
+              }
+
+              @Override
+              public void load() {
+                  getBridge().getWebView().addJavascriptInterface(new Object() {
+                      @JavascriptInterface
+                      public void tamam() { ayar(getContext()).edit().putInt("deneme", 0).apply(); }
+
+                      @JavascriptInterface
+                      public void kontrol() {
+                          new Thread(() -> {
+                              try {
+                                  int n = new JSONObject(new String(indirDosya("surum.json"), "UTF-8")).getInt("surum");
+                                  if (n != ayar(getContext()).getInt("bozuk", 0)) js("window.guncellemeVar&&window.guncellemeVar(" + n + ")");
+                              } catch (Exception e) { /* internet yok: sessizce geç */ }
+                          }).start();
+                      }
+
+                      @JavascriptInterface
+                      public void indir(final int n) {
+                          new Thread(() -> {
+                              try {
+                                  File d = klasor(getContext(), n);
+                                  kopyala("public", d);
+                                  byte[] sayfa = indirDosya("index.html");
+                                  String s = new String(sayfa, "UTF-8");
+                                  if (!s.contains("const SURUM=" + n + ";") || !s.contains("</html>")) throw new IOException("eksik dosya");
+                                  try (OutputStream o = new FileOutputStream(new File(d, "index.html"))) { o.write(sayfa); }
+                                  ayar(getContext()).edit().putInt("surum", n).putInt("deneme", 1).apply();
+                                  getBridge().getWebView().post(() -> getBridge().setServerBasePath(d.getAbsolutePath()));
+                              } catch (Exception e) { js("window.guncellemeHata&&window.guncellemeHata()"); }
+                          }).start();
+                      }
+                  }, "NativeUpdate");
+              }
+          }
+          JAVAEOF
           cat > $D/MainActivity.java <<'JAVAEOF'
           package com.parkourbear.gummy;
 
@@ -340,7 +449,9 @@ jobs:
               public void onCreate(Bundle savedInstanceState) {
                   registerPlugin(BtLocalPlugin.class);
                   registerPlugin(GpStorePlugin.class);
+                  registerPlugin(GpGuncellePlugin.class);
                   super.onCreate(savedInstanceState);
+                  GpGuncellePlugin.baslat(getBridge(), this);
               }
           }
           JAVAEOF
