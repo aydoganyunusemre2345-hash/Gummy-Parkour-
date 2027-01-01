@@ -403,6 +403,28 @@ jobs:
                   getBridge().getWebView().post(() -> getBridge().getWebView().evaluateJavascript(kod, null));
               }
 
+              // index.html indirilirken yüzdeyi ekrana bildirir
+              byte[] indirSayfa(int boyut) throws IOException {
+                  HttpURLConnection c = (HttpURLConnection) new URL(ADRES + "index.html?t=" + System.currentTimeMillis()).openConnection();
+                  c.setConnectTimeout(15000);
+                  c.setReadTimeout(30000);
+                  c.setRequestProperty("Accept-Encoding", "identity");
+                  if (c.getResponseCode() != 200) throw new IOException("HTTP " + c.getResponseCode());
+                  int toplam = boyut > 0 ? boyut : c.getContentLength();
+                  try (InputStream i = c.getInputStream()) {
+                      ByteArrayOutputStream o = new ByteArrayOutputStream();
+                      byte[] b = new byte[16384];
+                      int n, son = -1;
+                      while ((n = i.read(b)) > 0) {
+                          o.write(b, 0, n);
+                          int y = toplam > 0 ? (int) Math.min(99, o.size() * 100L / toplam) : -1;
+                          if (y > son) { son = y; js("window.guncellemeYuzde&&window.guncellemeYuzde(" + y + ")"); }
+                      }
+                      js("window.guncellemeYuzde&&window.guncellemeYuzde(100)");
+                      return o.toByteArray();
+                  }
+              }
+
               @Override
               public void load() {
                   getBridge().getWebView().addJavascriptInterface(new Object() {
@@ -413,8 +435,9 @@ jobs:
                       public void kontrol() {
                           new Thread(() -> {
                               try {
-                                  int n = new JSONObject(new String(indirDosya("surum.json"), "UTF-8")).getInt("surum");
-                                  if (n != ayar(getContext()).getInt("bozuk", 0)) js("window.guncellemeVar&&window.guncellemeVar(" + n + ")");
+                                  JSONObject o = new JSONObject(new String(indirDosya("surum.json"), "UTF-8"));
+                                  int n = o.getInt("surum");
+                                  if (n != ayar(getContext()).getInt("bozuk", 0)) js("window.guncellemeVar&&window.guncellemeVar(" + n + "," + o.toString() + ")");
                               } catch (Exception e) { /* internet yok: sessizce geç */ }
                           }).start();
                       }
@@ -425,7 +448,9 @@ jobs:
                               try {
                                   File d = klasor(getContext(), n);
                                   kopyala("public", d);
-                                  byte[] sayfa = indirDosya("index.html");
+                                  int boyut = 0;
+                                  try { boyut = new JSONObject(new String(indirDosya("surum.json"), "UTF-8")).optInt("boyut", 0); } catch (Exception e) { }
+                                  byte[] sayfa = indirSayfa(boyut);
                                   String s = new String(sayfa, "UTF-8");
                                   if (!s.contains("const SURUM=" + n + ";") || !s.contains("</html>")) throw new IOException("eksik dosya");
                                   try (OutputStream o = new FileOutputStream(new File(d, "index.html"))) { o.write(sayfa); }
